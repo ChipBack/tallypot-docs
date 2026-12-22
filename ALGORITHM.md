@@ -1,0 +1,312 @@
+# Algorithms and pseudocode
+
+This is the specification for version 1. All code follows it.
+
+## The idea in four lines
+
+- A **group** has 3 to 5 officers and a list of members.
+- An officer opens a **collection**: an amount per member, a target and a deadline.
+- **Target reached:** two officers can spend the money.
+- **Target missed:** every payer gets their money back.
+
+## Collection status
+
+Status is worked out from the data, never stored.
+
+```
+status(c):
+    if c.total >= c.target:  return Funded    # spendable, never refundable
+    if now <= c.deadline:    return Open      # locked: no spending, no refunds
+    return Failed                             # refundable, never spendable
+```
+
+`total` is everything ever paid in. It only goes up, and `Failed` accepts no
+payments, so a collection can never move between `Funded` and `Failed`.
+
+## Constants
+
+```
+MIN_OFFICERS = 3            MAX_OFFICERS = 5
+MAX_MEMBERS_PER_CALL = 20   MAX_PAGE = 20
+MAX_TEXT = 64               # group name, collection title, payout note
+MAX_DURATION = 90 days      # longest collection
+REQUEST_TTL = 14 days       # payout and officer-change requests
+TTL_THRESHOLD = 30 days     TTL_EXTEND_TO = 120 days    # in ledgers
+```
+
+## Errors
+
+```
+GroupNotFound, CollectionNotFound, PayoutNotFound, ProposalNotFound,
+NotOfficer, NotMember, BadOfficerList, BadAmount, BadDeadline, TooLong, TooMany,
+AlreadyPaid, CollectionClosed, NotRefundable, NotPaid, AlreadyRefunded,
+NotFunded, InsufficientBalance, BadPayee, PayoutNotPending, RequestExpired,
+ApproverNotAllowed
+```
+
+## Storage
+
+| Key | Value | Storage |
+|---|---|---|
+| `NextGroupId`, `NextCollectionId`, `NextPayoutId` | u32 | instance |
+| `Group(gid)` | name, token, officers, member_count | persistent |
+| `Member(gid, address)` | true | persistent |
+| `MemberAt(gid, index)` | address | persistent |
+| `Collection(cid)` | group_id, title, amount, target, deadline, total, balance | persistent |
+| `Payment(cid, address)` | paid_at, refunded | persistent |
+| `Payout(pid)` | collection_id, payee, amount, note, requested_by, expires_at, status | persistent |
+| `OfficerChange(gid, proposer)` | old, new, expires_at | persistent |
+
+Amounts are `i128` in the token's smallest unit. Times are ledger timestamps in
+seconds. `MemberAt` lets anyone page through the members, so "who has not paid"
+can be read from the contract alone.
+
+## Helpers
+
+```
+save(key, value):     persistent.set(key, value); persistent.extend_ttl(key)
+every write:          instance.extend_ttl()
+require_officer(group, who):
+    who.require_auth()
+    if who not in group.officers: fail NotOfficer
+```
+
+Use checked arithmetic everywhere.
+
+## Groups
+
+### create_group(creator, name, token, officers) -> gid
+
+```
+creator.require_auth()
+if length(name) > MAX_TEXT: fail TooLong
+if count(officers) not in MIN_OFFICERS..MAX_OFFICERS: fail BadOfficerList
+if officers has duplicates or creator not in officers: fail BadOfficerList
+gid = NextGroupId; NextGroupId = gid + 1
+save Group(gid) = {name, token, officers, member_count: 0}
+emit GroupCreated(gid, creator, token, officers)
+return gid
+```
+
+### add_members(officer, gid, addresses)
+
+```
+group = Group(gid) or fail GroupNotFound; require_officer(group, officer)
+if count(addresses) > MAX_MEMBERS_PER_CALL: fail TooMany
+for a in addresses:
+    if Member(gid, a) exists: continue
+    save Member(gid, a) = true
+    save MemberAt(gid, group.member_count) = a
+    group.member_count += 1
+    emit MemberAdded(gid, a)
+save Group(gid) = group
+```
+
+Keep the batch small enough for Stellar's per-transaction limits. Lower
+`MAX_MEMBERS_PER_CALL` if the test with 20 does not fit.
+
+## Collections
+
+### open_collection(officer, gid, title, amount, target, deadline) -> cid
+
+```
+group = Group(gid) or fail GroupNotFound; require_officer(group, officer)
+if length(title) > MAX_TEXT: fail TooLong
+if amount <= 0 or target < amount: fail BadAmount
+if deadline <= now or deadline > now + MAX_DURATION: fail BadDeadline
+cid = NextCollectionId; NextCollectionId = cid + 1
+save Collection(cid) = {gid, title, amount, target, deadline, total: 0, balance: 0}
+emit CollectionOpened(gid, cid, title, amount, target, deadline)
+return cid
+```
+
+The web app warns if `target > amount * member_count`, because the target cannot
+be reached without more members.
+
+### pay(member, cid)
+
+```
+member.require_auth()
+c = Collection(cid) or fail CollectionNotFound
+if Member(c.group_id, member) missing: fail NotMember
+if status(c) == Failed: fail CollectionClosed
+if Payment(cid, member) exists: fail AlreadyPaid
+
+save Payment(cid, member) = {paid_at: now, refunded: false}    # record first
+c.total += c.amount; c.balance += c.amount; save c
+token(group.token).transfer(member -> this contract, c.amount)
+emit Paid(cid, member, c.amount, now)
+```
+
+A funded collection still accepts late payments.
+
+### refund(cid, member)
+
+No signature is needed: the money can only go to the person who paid it, so the
+backend or anyone else may send this for them.
+
+```
+c = Collection(cid) or fail CollectionNotFound
+if status(c) != Failed: fail NotRefundable
+p = Payment(cid, member) or fail NotPaid
+if p.refunded: fail AlreadyRefunded
+
+p.refunded = true; save p                                      # record first
+c.balance -= c.amount; save c
+token(group.token).transfer(this contract -> member, c.amount)
+emit Refunded(cid, member, c.amount)
+```
+
+One payer per call, so one payer whose transfer fails cannot block the others.
+
+## Payouts
+
+### request_payout(officer, cid, payee, amount, note) -> pid
+
+```
+c = Collection(cid); require_officer(Group(c.group_id), officer)
+if status(c) != Funded: fail NotFunded
+if amount <= 0: fail BadAmount
+if amount > c.balance: fail InsufficientBalance
+if payee == this contract: fail BadPayee
+if length(note) > MAX_TEXT: fail TooLong
+pid = NextPayoutId; NextPayoutId = pid + 1
+save Payout(pid) = {cid, payee, amount, note, requested_by: officer,
+                    expires_at: now + REQUEST_TTL, status: Pending}
+emit PayoutRequested(cid, pid, officer, payee, amount, note, expires_at)
+return pid
+```
+
+A request does not reserve money. The balance is checked again at approval.
+
+### approve_payout(officer, pid)
+
+```
+p = Payout(pid) or fail PayoutNotFound
+c = Collection(p.collection_id); group = Group(c.group_id)
+require_officer(group, officer)
+if p.status != Pending: fail PayoutNotPending
+if now > p.expires_at: fail RequestExpired
+if officer == p.requested_by or officer == p.payee: fail ApproverNotAllowed
+if p.requested_by not in group.officers: fail NotOfficer
+if p.amount > c.balance: fail InsufficientBalance
+
+p.status = Executed; save p                                    # state first
+c.balance -= p.amount; save c
+token(group.token).transfer(this contract -> p.payee, p.amount)
+emit PayoutExecuted(c.id, pid, officer, p.payee, p.amount)
+```
+
+### cancel_payout(pid)
+
+Only the officer who asked can cancel. Otherwise one officer could block every
+payout forever.
+
+```
+p = Payout(pid) or fail PayoutNotFound
+p.requested_by.require_auth()
+if p.status != Pending: fail PayoutNotPending
+p.status = Cancelled; save p
+emit PayoutCancelled(p.collection_id, pid)
+```
+
+## Replacing an officer
+
+Two officers can replace a third who lost a key or turned hostile.
+
+```
+propose_officer_change(officer, gid, old, new):
+    group = Group(gid); require_officer(group, officer)
+    if old not in group.officers or new in group.officers: fail BadOfficerList
+    if officer == old: fail ApproverNotAllowed
+    save OfficerChange(gid, officer) = {old, new, expires_at: now + REQUEST_TTL}
+    emit OfficerChangeProposed(gid, officer, old, new)
+
+approve_officer_change(officer, gid, proposer, old, new):
+    group = Group(gid); require_officer(group, officer)
+    ch = OfficerChange(gid, proposer) or fail ProposalNotFound
+    if ch.old != old or ch.new != new: fail ProposalNotFound   # approve what you saw
+    if now > ch.expires_at: fail RequestExpired
+    if officer == proposer or officer == ch.old: fail ApproverNotAllowed
+    if proposer not in group.officers: fail NotOfficer
+    if ch.old not in group.officers or ch.new in group.officers: fail BadOfficerList
+    replace ch.old with ch.new in group.officers; save group
+    delete OfficerChange(gid, proposer)
+    emit OfficerChanged(gid, ch.old, ch.new)
+```
+
+Each officer has their own proposal slot, so nobody can overwrite another's.
+
+## Read functions
+
+```
+get_group(gid), get_collection(cid) (with status), get_payout(pid)
+get_officer_change(gid, proposer)
+is_member(gid, address) -> bool
+get_members(gid, start, limit <= MAX_PAGE) -> [address]
+get_payments(cid, start, limit <= MAX_PAGE) -> [(address, paid_at or none, refunded)]
+```
+
+## Invariants (test these)
+
+1. For each token, the sum of collection balances is at most the contract's
+   token balance.
+2. A collection's balance equals payments minus refunds minus executed payouts,
+   and is never negative.
+3. A member pays a collection at most once and is refunded at most once.
+4. A collection is never both spendable and refundable.
+5. Money leaves only as a refund to the payer, or as a payout approved by two
+   different officers.
+
+## Required tests
+
+- Funded path: create, add, open, pay to target, request, approve
+- Failed path: open, pay below target, pass the deadline, refund each payer
+- Before the deadline and below target: both payout and refund fail
+- Exactly at the deadline, and a payment that reaches the target exactly
+- Requester cannot approve; payee cannot approve; only the requester can cancel
+- Officer replacement: two officers succeed, one alone fails, the removed
+  officer loses every right
+- Two pending payouts that together exceed the balance: only one executes
+- One collection's money can never be spent through another
+- Every write except `refund` fails without the right signature
+- Each error above is returned by the function that raises it
+
+## Web: sending a transaction
+
+```
+tx = contract client.<function>(args)          # simulates
+if simulation failed: show the contract error in plain words; stop
+sign with the user's passkey wallet            # Smart Account Kit
+send the signed call to the backend relay, which sponsors the fee
+if result unknown: keep checking the same hash; do not build a new one yet
+show the hash and result; re-read state from the contract
+```
+
+## Backend: relay
+
+```
+POST /relay {call, signed authorisations}
+    allow only: functions of the Tallypot contract, and token transfer
+                from the caller's own wallet
+    rate limit by address and IP
+    submit through OpenZeppelin Relayer (Channels), which pays the fee
+    return the transaction hash
+```
+
+The signature covers the call and its arguments, so the relay can delay or
+refuse a transaction but cannot change it.
+
+## Backend: indexer and keeper
+
+```
+indexer, every 5 seconds:
+    page = rpc.getEvents(contract_id, from saved cursor)
+    in one database transaction: insert new events, apply them, save cursor
+    if the cursor is older than RPC retention: raise an alert, history has a gap
+
+keeper, every minute:
+    for each collection that is Failed and has unrefunded payers:
+        for each such payer: send refund(cid, payer)
+        # AlreadyRefunded is fine: someone else got there first
+```
