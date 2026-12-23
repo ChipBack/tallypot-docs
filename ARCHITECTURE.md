@@ -82,11 +82,15 @@ variables. Never commit them.
    **Pay**, **Refund**
 7. Payouts: request, approve, cancel, time left to wait, **Chip back**, and **Send** once
    the wait is over
-8. My wallet: balance, and send money out
+8. My wallet: balance, test money and a box to open a collection. A menu on every page
+   leads to **Send money**, **My address** and **Sign out**
 
 Screen 8 matters: without it, a refund is stuck inside the demo wallet.
 
-Screens 1, 6, 7 and 8 are live. Screens 2 to 5 are not merged yet.
+Screens 1, 6, 7 and 8 are live. The theft story passed through them in Chrome:
+[two officers approve taking everything](https://stellar.expert/explorer/testnet/tx/88e91a2b92ff2eee83e5d59f945aa7c663e68efbf2e7f28b338bf70412f8415f),
+[a member chips back](https://stellar.expert/explorer/testnet/tx/929b9a5c5af2f81c58f16c0c8e91b2b0abcf46c407caf4290cbac29fc08bc3a7),
+[the payout fails](https://stellar.expert/explorer/testnet/tx/560b2161a75dd27401383898f49d628ac45114dd4f3938dbcd14e72954aa9367). Screens 2 to 5 are not merged yet.
 
 The contract cannot list payouts, so the collection page reads the newest 1,000 of the whole
 contract. An older one can be missing from the list, but never the approved one.
