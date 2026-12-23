@@ -55,7 +55,7 @@ Update these documents with every finished build.
 ## For the team, open now
 
 - Move the backend to a host that keeps it awake
-- Try sign-up on real phones, iPhone and Android
+- Try a payment on real phones, iPhone and Android. Sign-up works on both
 - Does anyone belong to a group that collects money and would try it? We want 10 or
   more real people
 - Confirm one repository for the submission, and pick a license
