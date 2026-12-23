@@ -2,12 +2,13 @@
 
 This is the specification for version 1. All code follows it.
 
-## The idea in four lines
+## The idea
 
 - A **group** has 3 to 5 officers and a list of members.
 - An officer opens a **collection**: an amount per member, a target and a deadline.
-- **Target reached:** two officers can spend the money.
 - **Target missed:** every payer gets their money back.
+- **Target reached:** two officers can spend the money, but each payout waits first,
+  and until it is paid any payer can **chip back** their share of what is left.
 
 ## Collection status
 
@@ -15,7 +16,7 @@ Status is worked out from the data, never stored.
 
 ```
 status(c):
-    if c.total >= c.target:  return Funded    # spendable, never refundable
+    if c.total >= c.target:  return Funded    # spendable; payers can chip back
     if now <= c.deadline:    return Open      # locked: no spending, no refunds
     return Failed                             # refundable, never spendable
 ```
@@ -30,7 +31,10 @@ MIN_OFFICERS = 3            MAX_OFFICERS = 5
 MAX_MEMBERS_PER_CALL = 20   MAX_PAGE = 20
 MAX_TEXT = 64               # group name, collection title, payout note
 MAX_DURATION = 90 days      # longest collection
-REQUEST_TTL = 14 days       # payout and officer-change requests
+REQUEST_TTL = 14 days       # payout and officer-change requests, and how long an
+                            # approved payout can be paid once its wait is over
+MAX_NOTICE = 14 days        # longest wait before a payout
+min_notice                  # shortest wait, set once when the contract is deployed
 TTL_THRESHOLD = 30 days     TTL_EXTEND_TO = 120 days    # in ledgers
 ```
 
@@ -41,7 +45,8 @@ GroupNotFound, CollectionNotFound, PayoutNotFound, ProposalNotFound,
 NotOfficer, NotMember, BadOfficerList, BadAmount, BadDeadline, TooLong, TooMany,
 AlreadyPaid, CollectionClosed, NotRefundable, NotPaid, AlreadyRefunded,
 NotFunded, InsufficientBalance, BadPayee, PayoutNotPending, RequestExpired,
-ApproverNotAllowed
+ApproverNotAllowed, BadNotice, PayoutAlreadyLive, PayoutNotApproved,
+PayoutNotReady, NoLivePayout, AlreadyLeft
 ```
 
 ## Storage
@@ -49,12 +54,13 @@ ApproverNotAllowed
 | Key | Value | Storage |
 |---|---|---|
 | `NextGroupId`, `NextCollectionId`, `NextPayoutId` | u32 | instance |
+| `MinNotice` | seconds | instance |
 | `Group(gid)` | name, token, officers, member_count | persistent |
 | `Member(gid, address)` | true | persistent |
 | `MemberAt(gid, index)` | address | persistent |
-| `Collection(cid)` | group_id, title, amount, target, deadline, total, balance | persistent |
-| `Payment(cid, address)` | paid_at, refunded | persistent |
-| `Payout(pid)` | collection_id, payee, amount, note, requested_by, expires_at, status | persistent |
+| `Collection(cid)` | group_id, title, amount, target, deadline, notice, total, balance, left, approved_payout | persistent |
+| `Payment(cid, address)` | paid_at, refunded, chipped_back (amount or none) | persistent |
+| `Payout(pid)` | collection_id, payee, amount, note, requested_by, approved_by, payable_at, expires_at, status | persistent |
 | `OfficerChange(gid, proposer)` | old, new, expires_at | persistent |
 
 Amounts are `i128` in the token's smallest unit. Times are ledger timestamps in
@@ -69,9 +75,22 @@ every write:          instance.extend_ttl()
 require_officer(group, who):
     who.require_auth()
     if who not in group.officers: fail NotOfficer
+live_payout(c):       # approved, and not yet paid, failed, cancelled or expired
+    c.approved_payout is set and now <= Payout(c.approved_payout).expires_at
 ```
 
 Use checked arithmetic everywhere.
+
+## Deploying
+
+```
+__constructor(min_notice):
+    if min_notice == 0 or min_notice > MAX_NOTICE: fail BadNotice
+    MinNotice = min_notice
+```
+
+Testnet uses 60 seconds so the wait can be shown. A real deployment should use at
+least one day.
 
 ## Groups
 
@@ -107,18 +126,23 @@ Keep the batch small enough for Stellar's per-transaction limits. Lower
 
 ## Collections
 
-### open_collection(officer, gid, title, amount, target, deadline) -> cid
+### open_collection(officer, gid, title, amount, target, deadline, notice) -> cid
 
 ```
 group = Group(gid) or fail GroupNotFound; require_officer(group, officer)
 if length(title) > MAX_TEXT: fail TooLong
 if amount <= 0 or target < amount: fail BadAmount
 if deadline <= now or deadline > now + MAX_DURATION: fail BadDeadline
+if notice not in MinNotice..MAX_NOTICE: fail BadNotice
 cid = NextCollectionId; NextCollectionId = cid + 1
-save Collection(cid) = {gid, title, amount, target, deadline, total: 0, balance: 0}
-emit CollectionOpened(gid, cid, title, amount, target, deadline)
+save Collection(cid) = {gid, title, amount, target, deadline, notice,
+                        total: 0, balance: 0, left: 0, approved_payout: none}
+emit CollectionOpened(gid, cid, title, amount, target, deadline, notice)
 return cid
 ```
+
+`notice` is how long an approved payout must wait. It never changes, so members can
+see it before they pay.
 
 The web app warns if `target > amount * member_count`, because the target cannot
 be reached without more members.
@@ -132,7 +156,8 @@ if Member(c.group_id, member) missing: fail NotMember
 if status(c) == Failed: fail CollectionClosed
 if Payment(cid, member) exists: fail AlreadyPaid
 
-save Payment(cid, member) = {paid_at: now, refunded: false}    # record first
+save Payment(cid, member) = {paid_at: now, refunded: false,
+                              chipped_back: none}              # record first
 c.total += c.amount; c.balance += c.amount; save c
 token(group.token).transfer(member -> this contract, c.amount)
 emit Paid(cid, member, c.amount, now)
@@ -159,12 +184,39 @@ emit Refunded(cid, member, c.amount)
 
 One payer per call, so one payer whose transfer fails cannot block the others.
 
+### chip_back(member, cid) -> amount
+
+Lets a payer leave before the money is spent. The member must sign: nobody else can
+take them out.
+
+```
+member.require_auth()
+c = Collection(cid) or fail CollectionNotFound
+if not live_payout(c): fail NoLivePayout
+p = Payment(cid, member) or fail NotPaid
+if p.chipped_back is set: fail AlreadyLeft
+
+still_in = c.total / c.amount - c.left
+share = c.balance / still_in                    # rounds down; last one out takes the rest
+p.chipped_back = share; save p                  # record first
+c.balance -= share; c.left += 1; save c
+token(group.token).transfer(this contract -> member, share)
+emit ChippedBack(cid, member, share)
+return share
+```
+
+- It works from approval until the money is sent, including after the wait is over.
+- A share is never more than the member paid. After earlier spending it is less, and
+  that includes members who paid late.
+- Someone who left cannot pay into that collection again.
+
 ## Payouts
 
 ### request_payout(officer, cid, payee, amount, note) -> pid
 
 ```
-c = Collection(cid); require_officer(Group(c.group_id), officer)
+c = Collection(cid) or fail CollectionNotFound
+require_officer(Group(c.group_id), officer)
 if status(c) != Funded: fail NotFunded
 if amount <= 0: fail BadAmount
 if amount > c.balance: fail InsufficientBalance
@@ -172,14 +224,18 @@ if payee == this contract: fail BadPayee
 if length(note) > MAX_TEXT: fail TooLong
 pid = NextPayoutId; NextPayoutId = pid + 1
 save Payout(pid) = {cid, payee, amount, note, requested_by: officer,
+                    approved_by: none, payable_at: none,
                     expires_at: now + REQUEST_TTL, status: Pending}
 emit PayoutRequested(cid, pid, officer, payee, amount, note, expires_at)
 return pid
 ```
 
-A request does not reserve money. The balance is checked again at approval.
+A request does not reserve money. The balance is checked again at approval and at
+payment.
 
 ### approve_payout(officer, pid)
+
+Starts the wait. No money moves yet.
 
 ```
 p = Payout(pid) or fail PayoutNotFound
@@ -190,12 +246,40 @@ if now > p.expires_at: fail RequestExpired
 if officer == p.requested_by or officer == p.payee: fail ApproverNotAllowed
 if p.requested_by not in group.officers: fail NotOfficer
 if p.amount > c.balance: fail InsufficientBalance
+if live_payout(c): fail PayoutAlreadyLive                      # one at a time
 
-p.status = Executed; save p                                    # state first
-c.balance -= p.amount; save c
-token(group.token).transfer(this contract -> p.payee, p.amount)
-emit PayoutExecuted(c.id, pid, officer, p.payee, p.amount)
+p.status = Approved; p.approved_by = officer
+p.payable_at = now + c.notice
+p.expires_at = p.payable_at + REQUEST_TTL; save p
+c.approved_payout = pid; save c
+emit PayoutApproved(p.collection_id, pid, officer, p.payable_at, p.expires_at)
 ```
+
+### execute_payout(pid) -> status
+
+Anyone can call it once the wait is over. No signature is needed: two officers have
+signed, and the money can only go to the payee.
+
+```
+p = Payout(pid) or fail PayoutNotFound
+if p.status != Approved: fail PayoutNotApproved
+if now < p.payable_at: fail PayoutNotReady
+if now > p.expires_at: fail RequestExpired
+
+c = Collection(p.collection_id); group = Group(c.group_id)
+can_pay = p.amount <= c.balance
+          and p.requested_by in group.officers and p.approved_by in group.officers
+p.status = Executed if can_pay else Failed; save p             # state first
+c.approved_payout = none
+if can_pay: c.balance -= p.amount
+save c
+if not can_pay: emit PayoutFailed(p.collection_id, pid); return Failed
+token(group.token).transfer(this contract -> p.payee, p.amount)
+emit PayoutExecuted(p.collection_id, pid, p.approved_by, p.payee, p.amount)
+return Executed
+```
+
+`Failed` is returned, not raised, because an error would undo the record.
 
 ### cancel_payout(pid)
 
@@ -205,8 +289,9 @@ payout forever.
 ```
 p = Payout(pid) or fail PayoutNotFound
 p.requested_by.require_auth()
-if p.status != Pending: fail PayoutNotPending
+if p.status not in (Pending, Approved): fail PayoutNotPending
 p.status = Cancelled; save p
+if c.approved_payout == pid: c.approved_payout = none; save c
 emit PayoutCancelled(p.collection_id, pid)
 ```
 
@@ -242,34 +327,43 @@ Each officer has their own proposal slot, so nobody can overwrite another's.
 ```
 get_group(gid), get_collection(cid) (with status), get_payout(pid)
 get_officer_change(gid, proposer)
+get_min_notice() -> seconds
 is_member(gid, address) -> bool
 get_members(gid, start, limit <= MAX_PAGE) -> [address]
-get_payments(cid, start, limit <= MAX_PAGE) -> [(address, paid_at or none, refunded)]
+get_payments(cid, start, limit <= MAX_PAGE) -> [(address, paid_at or none, refunded,
+                                                   chipped_back or none)]
 ```
+
+An expired payout keeps the status `Approved`, so compare `expires_at` with the time.
 
 ## Invariants (test these)
 
 1. For each token, the sum of collection balances is at most the contract's
    token balance.
-2. A collection's balance equals payments minus refunds minus executed payouts,
-   and is never negative.
-3. A member pays a collection at most once and is refunded at most once.
-4. A collection is never both spendable and refundable.
-5. Money leaves only as a refund to the payer, or as a payout approved by two
-   different officers.
+2. A collection's balance equals payments minus refunds, chip backs and executed
+   payouts, and is never negative.
+3. A member pays a collection at most once, gets money back from it at most once, and
+   never gets back more than they paid.
+4. A collection is never both spendable and refundable. Chip back works only in a
+   funded one.
+5. Money leaves only as a refund or chip back to the payer, or as a payout approved by
+   two different officers after its wait.
 
 ## Required tests
 
-- Funded path: create, add, open, pay to target, request, approve
+- Funded path: create, add, open, pay to target, request, approve, wait, execute
+- Theft path: two officers request everything, one member chips back, the payout fails
+- Chip back: shares, rounding, last one out, leaving twice, no live payout
+- Execute just before, at and after the end of the wait, and after expiry
 - Failed path: open, pay below target, pass the deadline, refund each payer
 - Before the deadline and below target: both payout and refund fail
 - Exactly at the deadline, and a payment that reaches the target exactly
 - Requester cannot approve; payee cannot approve; only the requester can cancel
 - Officer replacement: two officers succeed, one alone fails, the removed
   officer loses every right
-- Two pending payouts that together exceed the balance: only one executes
+- Two pending payouts that together exceed the balance: only one goes through
 - One collection's money can never be spent through another
-- Every write except `refund` fails without the right signature
+- Every write except `refund` and `execute_payout` fails without the right signature
 - Each error above is returned by the function that raises it
 
 ## Web: sending a transaction
@@ -287,7 +381,7 @@ show the hash and result; re-read state from the contract
 
 ```
 POST /relay {call, signed authorisations}
-    allow only: functions of the Tallypot contract, and token transfer
+    allow only: functions of the ChipBack contract, and token transfer
                 from the caller's own wallet
     rate limit by address and IP
     submit through OpenZeppelin Relayer (Channels), which pays the fee
@@ -297,13 +391,18 @@ POST /relay {call, signed authorisations}
 The signature covers the call and its arguments, so the relay can delay or
 refuse a transaction but cannot change it.
 
-## Backend: indexer and keeper
+## Backend: indexer, alerts and keeper
 
 ```
 indexer, every 5 seconds:
     page = rpc.getEvents(contract_id, from saved cursor)
     in one database transaction: insert new events, apply them, save cursor
     if the cursor is older than RPC retention: raise an alert, history has a gap
+
+alerts, sent once each to every payer who has not left:
+    on PayoutApproved: amount, payee, note and when the money can leave
+    when a quarter of the wait is left: a reminder
+    on PayoutExecuted, PayoutFailed or PayoutCancelled: the result
 
 keeper, every minute:
     for each collection that is Failed and has unrefunded payers:

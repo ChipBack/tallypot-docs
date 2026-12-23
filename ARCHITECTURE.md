@@ -9,36 +9,40 @@ flowchart LR
     W -->|read and simulate| R[Stellar RPC]
     W -->|signed call| B[tallypot-backend]
     B -->|sponsored submit| Z[OpenZeppelin Relayer]
-    Z --> C[Tallypot contract]
+    Z --> C[ChipBack contract]
     R --> C
     C --> T[Token contract]
     B -->|poll events| R
     B --> D[(Postgres)]
+    B -->|payout alerts| U
 ```
 
 **Rule:** the contract is the source of truth for money. The backend pays fees,
-keeps history and sends refunds. It never holds members' money or keys, and it
+keeps history, sends payout alerts and sends refunds. It never holds members' money or keys, and it
 cannot change what a user signed.
 
 ## 2. Components and owners
 
 | Component | Stack | Does | Owner |
 |---|---|---|---|
-| Contract | Rust, soroban-sdk 30 | Holds funds and enforces every rule | Rust developer |
-| Web | Next.js, TypeScript, stellar-sdk, Smart Account Kit | Passkey sign-up, screens, signing | Frontend developer |
-| Backend | Node, TypeScript, Postgres | Fee relay, test funds, indexer, refund keeper, names | Backend developer |
+| Contract | Rust, soroban-sdk 30 | Holds funds and enforces every rule | luhrhenz and Kingsman-99 |
+| Web | Next.js, TypeScript, stellar-sdk, Smart Account Kit | Passkey sign-up, screens, signing | luhrhenz |
+| Backend | Node, TypeScript, Postgres | Fee relay, indexer, payout alerts, refund keeper, names | Kingsman-99 |
 | Docs | Markdown | Specification and plan | Everyone |
 
 ## 3. Roles
 
 | Role | Can |
 |---|---|
-| Anyone | Create a group, read everything on-chain, trigger a due refund |
-| Member | Pay into a collection, get a refund if it fails |
+| Anyone | Create a group, read everything on-chain, trigger a due refund, send an approved payout once its wait is over |
+| Member | Pay into a collection, get a refund if it fails, chip back their share while an approved payout has not been paid |
 | Officer (3 to 5 per group) | Add members, open collections, request and approve payouts, replace an officer |
 
 A payout needs two officers: one requests, a different one approves. The approver
-cannot be the payee. An officer is not automatically a member.
+cannot be the payee. The money then waits for the period set when the collection was
+opened, so members have time to chip back.
+
+The creator names every officer when making the group, and must be one of them. An officer is not automatically a member.
 
 Data, rules and pseudocode are in [ALGORITHM.md](ALGORITHM.md).
 
@@ -47,18 +51,21 @@ Data, rules and pseudocode are in [ALGORITHM.md](ALGORITHM.md).
 | Endpoint | Does |
 |---|---|
 | `POST /relay` | Sponsors the fee for an allowed, signed call |
-| `POST /faucet` | Sends testnet funds to a new wallet, once per address |
 | `GET /wallets/:address/groups` | Groups where the address is a member or officer |
-| `GET /groups/:id/history` | Collections, payments, refunds and payouts |
+| `GET /groups/:id/history` | Collections, payments, refunds, chip backs and payouts |
+| `POST /notifications/subscribe`, `/unsubscribe` | Adds or removes a phone for payout alerts |
 | `POST /groups/:id/join` | Saves a name and address from an invite link |
 | `GET /groups/:id/names` | Names for that group, with the invite code |
 
 Names are labels people type themselves. They are not verified. The first name
 saved for an address wins. Use made-up names in testing.
 
-RPC keeps events for only about 7 days, so the indexer must run continuously.
+New wallets get test money through Smart Account Kit, so there is no faucet endpoint.
 
-The Relayer API key and the faucet's secret key live only in backend environment
+RPC keeps events for only about 7 days, and alerts must go out while a payout waits, so
+the backend needs a host that never puts it to sleep.
+
+The Relayer API key and the private key for alerts live only in backend environment
 variables. Never commit them.
 
 ## 5. Web screens
@@ -70,12 +77,16 @@ variables. Never commit them.
 5. Join from an invite link
 6. Collection page: progress to target, deadline, who has and has not paid,
    **Pay**, **Refund**
-7. Payouts: request, approve, cancel
+7. Payouts: request, approve, cancel, time left to wait, **Chip back**, and **Send** once
+   the wait is over
 8. My wallet: balance, and send money out
 
 Screen 8 matters: without it, a refund is stuck inside the demo wallet.
 
 ## 6. Passkey wallets: check these first
+
+The web app's permanent address is https://chipback.vercel.app. Passkeys depend on it, so
+it must not change.
 
 Passkey sign-up with sponsored fees is the riskiest part. Prove it on 23 December:
 
@@ -83,8 +94,8 @@ Passkey sign-up with sponsored fees is the riskiest part. Prove it on 23 Decembe
   fee paid by the relayer. The wallet's own deployment must be sponsored too.
 - Smart Account Kit needs an account WASM hash and a WebAuthn verifier address.
   Get both from the kit's repository.
-- A passkey is tied to the website's domain. Deploy the web app to its final
-  address early; passkeys made on `localhost` will not work there.
+- A passkey is tied to the website's domain. Passkeys made on `localhost`
+  or on a Vercel preview will not work on the live site.
 - The hosted testnet relayer needs an API key.
 
 References: [Smart Account Kit](https://github.com/stellar/smart-account-kit),
@@ -99,6 +110,8 @@ Stellar Wallets Kit and let users pay their own testnet fees.
 |---|---|
 | Someone acts as another user | `require_auth` on the acting address |
 | One officer takes the money | Two-officer rule, enforced in the contract |
+| Two officers take a funded pot together | Every payout waits, and members can chip back before it is paid |
+| A payout goes ahead after an officer was replaced | It fails if the requester or approver is no longer an officer |
 | Officers run off with an unfinished collection | Money is locked until the target is met |
 | One officer blocks everything | Only the requester can cancel; two officers can replace a third |
 | One collection drains another | Each collection has its own balance |
@@ -108,6 +121,15 @@ Stellar Wallets Kit and let users pay their own testnet fees.
 
 Known limits of version 1:
 
+- If nobody reacts during the wait, the payout goes ahead. Alerts help, but the contract
+  cannot send them.
+- Members who chip back can sink an honest payout. Officers then request a smaller one.
+- A share is part of what is left. After earlier spending it is less than the member
+  paid, including for members who paid late.
+- An officer can add wallets they own and pay the shortfall to reach the target. They
+  must use real money, and spending still needs a second officer.
+- If the payee cannot receive the token, the payout stays open until it is cancelled or
+  expires.
 - A lost passkey means a lost wallet. Officers can be replaced, but a member's
   funds in that wallet cannot be recovered.
 - If too few officers can sign, money in a funded collection is stuck. Failed
@@ -123,21 +145,19 @@ Known limits of version 1:
 
 ## 8. Build plan
 
-| Date | Rust | Frontend | Backend |
+| Date | Contract | Web (luhrhenz) | Backend (Kingsman-99) |
 |---|---|---|---|
-| 23 Dec | Groups, members, collections, pay | Passkey spike | Relay spike (with frontend) |
-| 24 Dec | Refunds, payouts, officer change, tests, **deploy to testnet** | Create group, group page | Faucet, indexer |
-| 25 Dec | Fixes | Collection page, pay, refund | Refund keeper |
-| 26 Dec | Security pass | Payouts, join, wallet screen | History, names |
-| 27 Dec | **Feature freeze**: both paths end to end on testnet | | |
-| 28 Dec | README, contract ID, transaction hashes, **submit** | | |
+| 23 Dec | **Done:** all functions, chip back, testnet deploy | Passkey sign-up and a payment with no fee | Fee relay |
+| 24 Dec | Fixes only | Group screens, collection page | Relay online, indexer |
+| 25 Dec | | Pay, refund, payouts, **chip back** | Payout alerts |
+| 26 Dec | | Wallet, alerts, real phones | History, refund keeper |
+| 27 Dec | **Feature freeze** | Test with a real group on testnet | |
+| 28 Dec | README, transaction hashes, demo video, **submit** | | |
 | 29 Dec | Buffer only | | |
 
-Web and backend can start now, using the signatures in
-[ALGORITHM.md](ALGORITHM.md) and mock data.
-
-If time runs short, cut in this order: names and invite links, the automatic
-refund keeper (the **Refund** button still works), history, then passkeys.
+If time runs short, cut in this order: names and invite links, the automatic refund
+keeper (the **Refund** button still works), then history. Keep payouts, chip back and
+alerts: they are what makes this different.
 
 ## 9. Submission checklist
 
@@ -149,7 +169,7 @@ Taken from the hackathon's Details page.
 - [ ] An open-source license (team to choose)
 - [ ] "How to run" with setup steps, environment variables (no secrets) and one
       start command, or a live link
-- [ ] Contract IDs or transaction hashes on Stellar
+- [x] Contract IDs or transaction hashes on Stellar
 - [ ] Anything unfinished or mocked is labelled
 - [ ] Only work done during the hackathon
 - [ ] Everyone on the team has read the Official Rules on who can enter
