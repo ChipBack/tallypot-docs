@@ -39,7 +39,7 @@ We bring it to everyday group collections.
 |---|---|
 | Contract | On testnet, 77 tests, not audited |
 | Web app | Live at [chipback.vercel.app](https://chipback.vercel.app). Signing up with a passkey and [paying with no network fee](https://stellar.expert/explorer/testnet/tx/ebfcce447cdb262fc4834b61967385d8b15dfe528e265244f27dec3c033c234d) work there, on iPhone and Android too. The collection page, payouts, refunds, chip back and sending money out are also live, [tested on testnet](https://github.com/ChipBack/tallypot-web/pull/7) in Chrome, but not yet on a phone. Group screens are not live yet |
-| Backend | The fee relay and the indexer are [online](https://chipback-backend.onrender.com/status), with history and payouts. It can send payout alerts, but the web app cannot turn them on yet. [Automatic refunds](https://github.com/ChipBack/tallypot-backend/pull/8) and [names with invites](https://github.com/ChipBack/tallypot-backend/pull/9) are in review |
+| Backend | The fee relay and the indexer are [online](https://chipback-backend.onrender.com/status), with history and payouts. It can send payout alerts, but the web app cannot turn them on yet. When a target is missed, it [sends the refunds by itself](https://stellar.expert/explorer/testnet/tx/d0888fe711cf80c6fbc4a9e2285f37e0a93c4419e6cb5b74f1cfe0b0fc7e5db2). [Names with invites](https://github.com/ChipBack/tallypot-backend/pull/9) are in review |
 
 Version 1 runs on testnet with test money only. The product was first called Tallypot,
 so the repositories and the contract crate still use that name.
