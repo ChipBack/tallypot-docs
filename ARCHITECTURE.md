@@ -76,8 +76,8 @@ variables. Never commit them.
 1. Create a wallet or sign in with a passkey; get test funds
 2. My groups
 3. Create a group (name and 3 to 5 officer addresses)
-4. Group page: members, collections, officer changes, invite link
-5. Join from an invite link
+4. Group page: members, collections, officer changes, invite message
+5. Join: open the group's link, create a wallet and send its address to an officer
 6. Collection page: progress to target, deadline, who has and has not paid,
    **Pay**, **Refund**
 7. Payouts: request, approve, cancel, time left to wait, **Chip back**, and **Send** once
@@ -87,10 +87,15 @@ variables. Never commit them.
 
 Screen 8 matters: without it, a refund is stuck inside the demo wallet.
 
-Screens 1, 6, 7 and 8 are live. The theft story passed through them in Chrome:
+All screens are live. The theft story passed through them in Chrome:
 [two officers approve taking everything](https://stellar.expert/explorer/testnet/tx/88e91a2b92ff2eee83e5d59f945aa7c663e68efbf2e7f28b338bf70412f8415f),
 [a member chips back](https://stellar.expert/explorer/testnet/tx/929b9a5c5af2f81c58f16c0c8e91b2b0abcf46c407caf4290cbac29fc08bc3a7),
-[the payout fails](https://stellar.expert/explorer/testnet/tx/560b2161a75dd27401383898f49d628ac45114dd4f3938dbcd14e72954aa9367). Screens 2 to 5 are not merged yet.
+[the payout fails](https://stellar.expert/explorer/testnet/tx/560b2161a75dd27401383898f49d628ac45114dd4f3938dbcd14e72954aa9367).
+In a group made in the app, [an officer was replaced](https://stellar.expert/explorer/testnet/tx/ccdd48b5518580b6ae71e0da63a92bc6b24bf2483d0634b825542a9eb150302d).
+Payouts, chip back and the group screens are not tested on a real phone yet.
+
+People join by sending their wallet address to an officer. Links that carry an invite code,
+and names, are not in the web app yet.
 
 The contract cannot list payouts, so the collection page reads the newest 1,000 of the whole
 contract. An older one can be missing from the list, but never the approved one.
