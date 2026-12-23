@@ -38,7 +38,7 @@ We bring it to everyday group collections.
 | Part | Status |
 |---|---|
 | Contract | On testnet, 77 tests, not audited |
-| Web app | Live at [chipback.vercel.app](https://chipback.vercel.app). Signing up with a passkey and [paying with no network fee](https://stellar.expert/explorer/testnet/tx/ebfcce447cdb262fc4834b61967385d8b15dfe528e265244f27dec3c033c234d) work there. Payout and chip back screens are being built |
+| Web app | Live at [chipback.vercel.app](https://chipback.vercel.app). Signing up with a passkey and [paying with no network fee](https://stellar.expert/explorer/testnet/tx/ebfcce447cdb262fc4834b61967385d8b15dfe528e265244f27dec3c033c234d) work there, on iPhone and Android too. Payout and chip back screens are being built |
 | Backend | Fee relay is online. Indexer, history and payout alerts are written and in [review](https://github.com/ChipBack/tallypot-backend/pull/7), not online yet. Automatic refunds are not started |
 
 Version 1 runs on testnet with test money only. The product was first called Tallypot,
@@ -55,7 +55,6 @@ Update these documents with every finished build.
 ## For the team, open now
 
 - Move the backend to a host that keeps it awake
-- Try a payment on real phones, iPhone and Android. Sign-up works on both
 - Does anyone belong to a group that collects money and would try it? We want 10 or
   more real people
 - Confirm one repository for the submission, and pick a license

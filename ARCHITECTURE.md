@@ -93,9 +93,10 @@ it must not change.
 
 **Proven on 23 December** in Chrome with a simulated passkey: the relay paid to create a
 wallet, and a member [paid into a collection](https://stellar.expert/explorer/testnet/tx/6ffcf0145bec04348716f12d4f6ff042effe5a312419d6b87c82e2309548b344)
-with no network fee. We are keeping passkeys. Creating a wallet on
-the live site also works on a real iPhone and a real Android phone. Paying from a phone and
-desktop Safari or Firefox are not tested yet.
+with no network fee. We are keeping passkeys. It also works on
+the live site with a real iPhone and a real Android phone: both created a wallet and paid
+([first](https://stellar.expert/explorer/testnet/tx/b21f9e6255f24c207de2bddaa012205eb563d706e96f71a5061b5415a99a33f2), [second](https://stellar.expert/explorer/testnet/tx/f6c76104c496f0da568beae451a63224b1c30706c7fde45dedaf5d65a7725dc6)). Desktop Safari and
+Firefox are not tested yet.
 
 - A wallet opens only in the browser that created it. The kit looks wallets up in a
   public testnet index, which returns new ones as incomplete. Clearing the browser's data
