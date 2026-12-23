@@ -86,6 +86,11 @@ variables. Never commit them.
 
 Screen 8 matters: without it, a refund is stuck inside the demo wallet.
 
+Screens 1, 6, 7 and 8 are live. Screens 2 to 5 are not merged yet.
+
+The contract cannot list payouts, so the collection page reads the newest 1,000 of the whole
+contract. An older one can be missing from the list, but never the approved one.
+
 ## 6. Passkey wallets
 
 The web app's permanent address is https://chipback.vercel.app. Passkeys depend on it, so
