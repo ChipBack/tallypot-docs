@@ -83,15 +83,19 @@ variables. Never commit them.
 
 Screen 8 matters: without it, a refund is stuck inside the demo wallet.
 
-## 6. Passkey wallets: check these first
+## 6. Passkey wallets
 
 The web app's permanent address is https://chipback.vercel.app. Passkeys depend on it, so
 it must not change.
 
-Passkey sign-up with sponsored fees is the riskiest part. Prove it on 23 December:
+**Proven on 23 December** in Chrome with a simulated passkey: the relay paid to create a
+wallet, and a member [paid into a collection](https://stellar.expert/explorer/testnet/tx/6ffcf0145bec04348716f12d4f6ff042effe5a312419d6b87c82e2309548b344)
+with no network fee. We are keeping passkeys. Not tested yet on a real phone, Safari or
+Firefox.
 
-- Create a wallet with a passkey on testnet and call a contract from it, with the
-  fee paid by the relayer. The wallet's own deployment must be sponsored too.
+- A wallet opens only in the browser that created it. The kit looks wallets up in a
+  public testnet index, which returns new ones as incomplete. Clearing the browser's data
+  locks the member out too.
 - Smart Account Kit needs an account WASM hash and a WebAuthn verifier address.
   Get both from the kit's repository.
 - A passkey is tied to the website's domain. Passkeys made on `localhost`
@@ -100,9 +104,6 @@ Passkey sign-up with sponsored fees is the riskiest part. Prove it on 23 Decembe
 
 References: [Smart Account Kit](https://github.com/stellar/smart-account-kit),
 [OpenZeppelin Relayer](https://developers.stellar.org/docs/tools/openzeppelin-relayer).
-
-**If this does not work by the end of 24 December**, use ordinary wallets through
-Stellar Wallets Kit and let users pay their own testnet fees.
 
 ## 7. Security
 
@@ -130,6 +131,7 @@ Known limits of version 1:
   must use real money, and spending still needs a second officer.
 - If the payee cannot receive the token, the payout stays open until it is cancelled or
   expires.
+- A wallet opens only in the browser that created it (section 6).
 - A lost passkey means a lost wallet. Officers can be replaced, but a member's
   funds in that wallet cannot be recovered.
 - If too few officers can sign, money in a funded collection is stuck. Failed
@@ -147,9 +149,9 @@ Known limits of version 1:
 
 | Date | Contract | Web (luhrhenz) | Backend (Kingsman-99) |
 |---|---|---|---|
-| 23 Dec | **Done:** all functions, chip back, testnet deploy | Passkey sign-up and a payment with no fee | Fee relay |
-| 24 Dec | Fixes only | Group screens, collection page | Relay online, indexer |
-| 25 Dec | | Pay, refund, payouts, **chip back** | Payout alerts |
+| 23 Dec | **Done:** all functions, chip back, testnet deploy | **Done:** passkey sign-up and a payment with no fee | Fee relay online |
+| 24 Dec | Fixes only | Collection page, payouts, **chip back** | Relay on the new contract, indexer |
+| 25 Dec | | Group screens | Payout alerts |
 | 26 Dec | | Wallet, alerts, real phones | History, refund keeper |
 | 27 Dec | **Feature freeze** | Test with a real group on testnet | |
 | 28 Dec | README, transaction hashes, demo video, **submit** | | |
