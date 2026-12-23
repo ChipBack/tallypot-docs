@@ -26,8 +26,8 @@ cannot change what a user signed.
 | Component | Stack | Does | Owner |
 |---|---|---|---|
 | Contract | Rust, soroban-sdk 30 | Holds funds and enforces every rule | luhrhenz and Kingsman-99 |
-| Web | Next.js, TypeScript, stellar-sdk, Smart Account Kit | Passkey sign-up, screens, signing | luhrhenz |
-| Backend | Node, TypeScript, Postgres | Fee relay, indexer, payout alerts, refund keeper, names | Kingsman-99 |
+| Web | Next.js, TypeScript, stellar-sdk, Smart Account Kit | Passkey sign-up, screens, signing | luhrhenz; group screens: Kingsman-99 |
+| Backend | Node, TypeScript, Postgres | Fee relay, indexer, payout alerts, refund keeper, names | Kingsman-99: relay, refund keeper; luhrhenz: indexer, alerts |
 | Docs | Markdown | Specification and plan | Everyone |
 
 ## 3. Roles
@@ -147,12 +147,12 @@ Known limits of version 1:
 
 ## 8. Build plan
 
-| Date | Contract | Web (luhrhenz) | Backend (Kingsman-99) |
+| Date | Contract | Web | Backend |
 |---|---|---|---|
 | 23 Dec | **Done:** all functions, chip back, testnet deploy | **Done:** passkey sign-up and a payment with no fee | Fee relay online |
-| 24 Dec | Fixes only | Collection page, payouts, **chip back** | Indexer, payout alerts |
-| 25 Dec | | Group screens | Always-on hosting |
-| 26 Dec | | Wallet, alerts, real phones | History, refund keeper |
+| 24 Dec | Fixes only | Collection page, payouts, **chip back**, group screens | Indexer, payout alerts |
+| 25 Dec | | Fixes, opening a wallet on another device | Always-on hosting, refund keeper |
+| 26 Dec | | Phone alerts, real phones | Fixes |
 | 27 Dec | **Feature freeze** | Test with a real group on testnet | |
 | 28 Dec | README, transaction hashes, demo video, **submit** | | |
 | 29 Dec | Buffer only | | |
