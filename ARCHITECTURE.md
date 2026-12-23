@@ -26,8 +26,8 @@ cannot change what a user signed.
 | Component | Stack | Does | Owner |
 |---|---|---|---|
 | Contract | Rust, soroban-sdk 30 | Holds funds and enforces every rule | luhrhenz and Kingsman-99 |
-| Web | Next.js, TypeScript, stellar-sdk, Smart Account Kit | Passkey sign-up, screens, signing | luhrhenz; group screens: Kingsman-99 |
-| Backend | Node, TypeScript, Postgres | Fee relay, indexer, payout alerts, refund keeper, names | Kingsman-99: relay, refund keeper; luhrhenz: indexer, alerts |
+| Web | Next.js, TypeScript, stellar-sdk, Smart Account Kit | Passkey sign-up, screens, signing | luhrhenz |
+| Backend | Node, TypeScript, Postgres | Fee relay, indexer, payout alerts, refund keeper, names | Kingsman-99 |
 | Docs | Markdown | Specification and plan | Everyone |
 
 ## 3. Roles
