@@ -52,8 +52,11 @@ Data, rules and pseudocode are in [ALGORITHM.md](ALGORITHM.md).
 |---|---|
 | `POST /relay` | Sponsors the fee for an allowed, signed call |
 | `GET /wallets/:address/groups` | Groups where the address is a member or officer |
+| `GET /collections/:id/payouts` | A collection's payouts, which the contract cannot list |
+| `GET /status` | How far behind the indexer is |
 | `GET /groups/:id/history` | Collections, payments, refunds, chip backs and payouts |
 | `POST /notifications/subscribe`, `/unsubscribe` | Adds or removes a phone for payout alerts |
+| `GET /notifications/key` | The public key a browser needs to subscribe |
 | `POST /groups/:id/join` | Saves a name and address from an invite link |
 | `GET /groups/:id/names` | Names for that group, with the invite code |
 
@@ -123,6 +126,8 @@ References: [Smart Account Kit](https://github.com/stellar/smart-account-kit),
 
 Known limits of version 1:
 
+- Subscribing to alerts needs no signature, and an address can have 10 devices. Someone
+  could fill them before the member subscribes, which blocks that member's alerts.
 - If nobody reacts during the wait, the payout goes ahead. Alerts help, but the contract
   cannot send them.
 - Members who chip back can sink an honest payout. Officers then request a smaller one.
