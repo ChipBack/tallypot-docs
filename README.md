@@ -38,8 +38,8 @@ We bring it to everyday group collections.
 | Part | Status |
 |---|---|
 | Contract | On testnet, 77 tests, not audited |
-| Web app | Live at [chipback.vercel.app](https://chipback.vercel.app). Passkey sign-up works there; paying waits for the relay to switch to the new contract. Payout and chip back screens are being built |
-| Backend | Fee relay is online and in review; it still allows only the old contract. Indexer, alerts and automatic refunds are not started |
+| Web app | Live at [chipback.vercel.app](https://chipback.vercel.app). Signing up with a passkey and [paying with no network fee](https://stellar.expert/explorer/testnet/tx/ebfcce447cdb262fc4834b61967385d8b15dfe528e265244f27dec3c033c234d) work there. Payout and chip back screens are being built |
+| Backend | Fee relay is online. Indexer and payout alerts are being built. Automatic refunds are not started |
 
 Version 1 runs on testnet with test money only. The product was first called Tallypot,
 so the repositories and the contract crate still use that name.
@@ -54,8 +54,7 @@ Update these documents with every finished build.
 
 ## For the team, open now
 
-- Switch the fee relay to the new contract, allow `chip_back` and `execute_payout`, and
-  keep it awake
+- Move the backend to a host that keeps it awake
 - Try sign-up on real phones, iPhone and Android
 - Does anyone belong to a group that collects money and would try it? We want 10 or
   more real people

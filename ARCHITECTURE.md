@@ -150,8 +150,8 @@ Known limits of version 1:
 | Date | Contract | Web (luhrhenz) | Backend (Kingsman-99) |
 |---|---|---|---|
 | 23 Dec | **Done:** all functions, chip back, testnet deploy | **Done:** passkey sign-up and a payment with no fee | Fee relay online |
-| 24 Dec | Fixes only | Collection page, payouts, **chip back** | Relay on the new contract, indexer |
-| 25 Dec | | Group screens | Payout alerts |
+| 24 Dec | Fixes only | Collection page, payouts, **chip back** | Indexer, payout alerts |
+| 25 Dec | | Group screens | Always-on hosting |
 | 26 Dec | | Wallet, alerts, real phones | History, refund keeper |
 | 27 Dec | **Feature freeze** | Test with a real group on testnet | |
 | 28 Dec | README, transaction hashes, demo video, **submit** | | |
