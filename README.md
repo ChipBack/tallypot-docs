@@ -20,8 +20,8 @@ Members sign up with a fingerprint or face (a passkey) and pay no network fees.
 **Example.** A class set of 40 needs 300 for a hall. The amount is 10 each, the target
 300 and the wait 3 days. If only 22 pay, all 22 are refunded. If 30 pay, the treasurer
 requests 300 to the hall and the chairperson approves it. Members then have 3 days to
-check it. If it goes to the wrong wallet, a single member chipping back leaves 290, and
-the payout fails.
+check it. If it goes to the wrong wallet, a single member chipping back leaves 290. The
+payout can no longer be sent, and the other 29 are refunded without doing anything.
 
 ## What is different
 
@@ -37,7 +37,7 @@ We bring it to everyday group collections.
 
 | Part | Status |
 |---|---|
-| Contract | On testnet, 77 tests, not audited |
+| Contract | On testnet, 89 tests, not audited. The [newest version](https://stellar.expert/explorer/testnet/contract/CAEGFIRFOOPXOEFP5E5WOBNH33TCVQEI2C5BJ5YFSISTJDBGOJJVFZMX) closes a collection when chip backs take it below its target. There, one member chipped back and [the others were refunded within a minute](https://github.com/ChipBack/tallypot-contracts#testnet-deployment). The live app moves to it soon |
 | Web app | Live at [chipback.vercel.app](https://chipback.vercel.app). Signing up with a passkey and [paying with no network fee](https://stellar.expert/explorer/testnet/tx/ebfcce447cdb262fc4834b61967385d8b15dfe528e265244f27dec3c033c234d) work there, on iPhone and Android too. The collection page, payouts, refunds, chip back and sending money out are also live, [tested on testnet](https://github.com/ChipBack/tallypot-web/pull/7) in Chrome and [on real phones](ARCHITECTURE.md#5-web-screens). The group screens are live too, and a group was [created on the live site](https://stellar.expert/explorer/testnet/tx/ffe7725fdcc8577acf38b0bd3be64056ee89d35b2a035fa16684342357104738) |
 | Backend | The fee relay and the indexer are [online](https://chipback-backend.onrender.com/status), with history and payouts. Payout alerts are live: a real one reached Chrome on a computer, but none has been tried on a phone yet. When a target is missed, it [sends the refunds by itself](https://stellar.expert/explorer/testnet/tx/80ace3a8bff85509dbf71410e9837895bcd9461ba98678654ae8ac44b5b184e4). Names and invites are ready here, but not in the web app yet |
 
