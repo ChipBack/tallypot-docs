@@ -120,9 +120,10 @@ the live site with a real iPhone and a real Android phone: both created a wallet
 ([first](https://stellar.expert/explorer/testnet/tx/b21f9e6255f24c207de2bddaa012205eb563d706e96f71a5061b5415a99a33f2), [second](https://stellar.expert/explorer/testnet/tx/f6c76104c496f0da568beae451a63224b1c30706c7fde45dedaf5d65a7725dc6)). Desktop Safari and
 Firefox are not tested yet.
 
-- A wallet opens only in the browser that created it. The kit looks wallets up in a
-  public testnet index, which returns new ones as incomplete. Clearing the browser's data
-  locks the member out too.
+- A wallet opens anywhere its passkey is: another browser, another phone, or an iPhone's
+  Home Screen. The app looks up how the wallet was created, on the network for the first 7
+  days and in a public index after that. The kit checks the answer before it opens anything.
+  Tested on the live site between [two Chrome browsers](https://stellar.expert/explorer/testnet/tx/dcb30bb42dab1e35741f91880b002b2f288a959832d0f9f713cc3ad73223e1d2), not yet between real phones.
 - Smart Account Kit needs an account WASM hash and a WebAuthn verifier address.
   Get both from the kit's repository.
 - A passkey is tied to the website's domain. Passkeys made on `localhost`
@@ -151,11 +152,11 @@ Known limits of version 1:
 
 - Subscribing to alerts needs no signature, and an address can have 10 devices. Someone
   could fill them before the member subscribes, which blocks that member's alerts.
-- An iPhone only gets alerts if ChipBack is on its Home Screen. A wallet made in Safari
-  probably does not open there, so those members need a new wallet for now.
+- An iPhone only gets alerts if ChipBack is on its Home Screen. Members
+  who made a wallet in Safari sign in there with the same passkey.
 - After a chip back, officers can still ask for what is left. The others can chip back during
   the new wait, but only if they notice. We are
-  [changing the contract](https://github.com/ChipBack/tallypot-backend/issues/10) so that a
+  [changing the contract](https://github.com/ChipBack/tallypot-contracts/pull/8) so that a
   collection closes and refunds everyone if chip backs take it below its target.
 - If nobody reacts during the wait, the payout goes ahead. Alerts help, but the contract
   cannot send them.
@@ -166,7 +167,6 @@ Known limits of version 1:
   must use real money, and spending still needs a second officer.
 - If the payee cannot receive the token, the payout stays open until it is cancelled or
   expires.
-- A wallet opens only in the browser that created it (section 6).
 - A lost passkey means a lost wallet. Officers can be replaced, but a member's
   funds in that wallet cannot be recovered.
 - If too few officers can sign, money in a funded collection is stuck. Failed
