@@ -106,11 +106,11 @@ All screens are live. The theft story passed through them in Chrome:
 [the payout fails](https://stellar.expert/explorer/testnet/tx/560b2161a75dd27401383898f49d628ac45114dd4f3938dbcd14e72954aa9367).
 In a group made in the app, [an officer was replaced](https://stellar.expert/explorer/testnet/tx/ccdd48b5518580b6ae71e0da63a92bc6b24bf2483d0634b825542a9eb150302d).
 
-**Proven on real phones on 24 December**, on the live site: 5 wallets paid 10 XLM each. Two
-officers [approved taking all 50](https://stellar.expert/explorer/testnet/tx/3d5a61f4813c0bcbbc57fd2b4ce652bfecabb157e9e4ea789b1742b07a45b40e), one member
-[chipped back](https://stellar.expert/explorer/testnet/tx/8e91f44d54631eb7a21ae0275c545f6a94586b464ee831a7254a630b39c8bd4e), and
-[the payout failed](https://stellar.expert/explorer/testnet/tx/e80ccb957eeb84864b6cb2ed07fc45d68f77e851ca8cb98b122313efb20c69ae). A later payout of the 40 XLM that
-was left [was sent](https://stellar.expert/explorer/testnet/tx/a40a7ea5cdfd065eab9b02459d6c28e2c547a38280ffcebf6b718c422d9e71ee).
+**Proven on real phones on 24 December**, on the live site: 4 wallets paid 5 XLM each. Two
+officers [approved taking all 20](https://stellar.expert/explorer/testnet/tx/b2a539619d7283d8ce65df6e01fdfb78946e9c5525583727385497bf0c2a3443), and one member
+[chipped back](https://stellar.expert/explorer/testnet/tx/63cfc56d72a830b097f3dcaf16ac749b64248e483d0b991ce21f898dacd90a1d). That closed the collection, so the
+payout could never be sent. 65 seconds later the other three had
+[all](https://stellar.expert/explorer/testnet/tx/84432176b23ca31e558762bb496bc59ef6fe074dcbc2e40dbe2282363bb882a1) [their](https://stellar.expert/explorer/testnet/tx/d2141849d2765d54166858a9e7fbe849983575a771d4cc79f3d931e6212870cb) [money](https://stellar.expert/explorer/testnet/tx/2caf627745b5b41982e984ef1fd4915a769a1d8db5b3b411a84507a63dca0c3f) back without doing anything.
 
 The invite code is in the part of the link after the `#`, which browsers never send to a
 server. Each device remembers it, and only devices that have it can load the names. The app
