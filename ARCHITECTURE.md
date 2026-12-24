@@ -79,7 +79,8 @@ variables. Never commit them.
 1. Create a wallet or sign in with a passkey; get test funds
 2. My groups
 3. Create a group (name and 3 to 5 officer addresses)
-4. Group page: members, collections, officer changes, invite link, and who wants to join
+4. Group page: members, collections, officer changes, invite link, and who wants to join.
+   A group can have many collections. Only officers can start one, with **Start a new collection**
 5. Join: open the invite link, create a wallet and type a name. An officer then adds you
 6. Collection page: progress to target, deadline, who has and has not paid,
    **Pay**, **Refund**
