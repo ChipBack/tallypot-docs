@@ -115,8 +115,8 @@ server. Each device remembers it, and only devices that have it can load the nam
 always shows a name beside the address, and says that nobody checks names. Without a code, or
 when the backend is away, people see addresses and can still send theirs to an officer.
 
-On an iPhone, an app on the Home Screen does not share storage with Safari. A link opened in
-Safari does not bring the names to the Home Screen app yet.
+On an iPhone, an app on the Home Screen does not share storage with Safari, where links open.
+To see names there, people paste the invite into the box on **My groups**.
 
 The contract cannot list payouts, so the collection page reads the newest 1,000 of the whole
 contract. An older one can be missing from the list, but never the approved one.
