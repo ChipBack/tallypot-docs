@@ -59,9 +59,12 @@ Data, rules and pseudocode are in [ALGORITHM.md](ALGORITHM.md).
 | `GET /notifications/key` | The public key a browser needs to subscribe |
 | `POST /groups/:id/join` | Saves a name and address from an invite link |
 | `GET /groups/:id/names` | Names for that group, with the invite code |
+| `POST /groups/:id/invite`, `/invite/replace`, `/names/remove` | For officers: get the invite code, replace it, remove a name. They prove who they are with their passkey |
 
 Names are labels people type themselves. They are not verified. The first name
-saved for an address wins. Use made-up names in testing.
+saved for an address wins until an officer removes it. The invite code does not prove
+who owns an address, so officers check the address with the person before adding them.
+Use made-up names in testing.
 
 New wallets get test money through Smart Account Kit, so there is no faucet endpoint.
 
@@ -76,8 +79,8 @@ variables. Never commit them.
 1. Create a wallet or sign in with a passkey; get test funds
 2. My groups
 3. Create a group (name and 3 to 5 officer addresses)
-4. Group page: members, collections, officer changes, invite message
-5. Join: open the group's link, create a wallet and send its address to an officer
+4. Group page: members, collections, officer changes, invite link, and who wants to join
+5. Join: open the invite link, create a wallet and type a name. An officer then adds you
 6. Collection page: progress to target, deadline, who has and has not paid,
    **Pay**, **Refund**
 7. Payouts: request, approve, cancel, time left to wait, **Chip back**, and **Send** once
@@ -107,8 +110,13 @@ officers [approved taking all 50](https://stellar.expert/explorer/testnet/tx/3d5
 [the payout failed](https://stellar.expert/explorer/testnet/tx/e80ccb957eeb84864b6cb2ed07fc45d68f77e851ca8cb98b122313efb20c69ae). A later payout of the 40 XLM that
 was left [was sent](https://stellar.expert/explorer/testnet/tx/a40a7ea5cdfd065eab9b02459d6c28e2c547a38280ffcebf6b718c422d9e71ee).
 
-People join by sending their wallet address to an officer. Links that carry an invite code,
-and names, are not in the web app yet.
+The invite code is in the part of the link after the `#`, which browsers never send to a
+server. Each device remembers it, and only devices that have it can load the names. The app
+always shows a name beside the address, and says that nobody checks names. Without a code, or
+when the backend is away, people see addresses and can still send theirs to an officer.
+
+On an iPhone, an app on the Home Screen does not share storage with Safari. A link opened in
+Safari does not bring the names to the Home Screen app yet.
 
 The contract cannot list payouts, so the collection page reads the newest 1,000 of the whole
 contract. An older one can be missing from the list, but never the approved one.
