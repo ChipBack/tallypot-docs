@@ -51,6 +51,7 @@ Data, rules and pseudocode are in [ALGORITHM.md](ALGORITHM.md).
 | Endpoint | Does |
 |---|---|
 | `POST /relay` | Sponsors the fee for an allowed, signed call |
+| `GET /wallets/:address/history` | A wallet's own money in and out, including **Send money** |
 | `GET /wallets/:address/groups` | Groups where the address is a member or officer |
 | `GET /collections/:id/payouts` | A collection's payouts, which the contract cannot list |
 | `GET /status` | How far behind the indexer is |
@@ -89,9 +90,9 @@ variables. Never commit them.
 8. My wallet: balance, test money, the latest money in and out, and a box to open a
    collection. Tabs on every page lead to **Home**, **Groups**, **History** and **Menu**,
    which has **Send money**, **My address**, **Alerts** and **Sign out**
-9. History: money the wallet paid in and got back, with receipts. **Activity** on group and
-   collection pages shows what everyone did, including payouts asked for and approved.
-   Neither lists test money or **Send money** yet
+9. History: the wallet's own money: paid in, given back, received from payouts, and sent or
+   received with **Send money**, with receipts. Test money is not listed. **Activity** on group
+   and collection pages shows what everyone did, including payouts asked for and approved
 
 Screen 8 matters: without it, a refund is stuck inside the demo wallet.
 
