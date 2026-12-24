@@ -161,6 +161,7 @@ References: [Smart Account Kit](https://github.com/stellar/smart-account-kit),
 | One collection drains another | Each collection has its own balance |
 | Double payment or double refund | Payment record checked first |
 | Old request approved later | Requests expire after 14 days |
+| A payment gets stuck and is sent twice | The app keeps a record of it on the device and sends no second one until the network shows how the first ended, about 3 minutes at most |
 | Relay abused | Allow list and rate limits |
 
 Known limits of version 1:
@@ -175,6 +176,10 @@ Known limits of version 1:
   ([tested on testnet](https://github.com/ChipBack/tallypot-contracts#testnet-deployment)).
   The live app has used it since 24 December. Groups made before that are on the first
   contract, and the app does not show them.
+- The record of a stuck **Send money** is on one device. Another device with the same wallet does
+  not know about it, so the app says not to try again there before a given time.
+- IDs count up, so if two people create a group or start a collection in the same few
+  seconds, one of them can be refused. Nothing changes then, and they can try again.
 - If nobody reacts during the wait, the payout goes ahead. Alerts help, but the contract
   cannot send them.
 - Members who chip back can sink an honest payout. Officers then request a smaller one.
