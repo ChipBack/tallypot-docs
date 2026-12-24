@@ -163,7 +163,8 @@ Known limits of version 1:
   to the target. Below the target, our [new contract](https://stellar.expert/explorer/testnet/contract/CAEGFIRFOOPXOEFP5E5WOBNH33TCVQEI2C5BJ5YFSISTJDBGOJJVFZMX)
   closes the collection and everyone gets their share back
   ([tested on testnet](https://github.com/ChipBack/tallypot-contracts#testnet-deployment)).
-  The live app still uses the first contract, without this rule, and moves over soon.
+  The web app and backend already know the rule. The live site still uses the first
+  contract, without it, and moves over soon.
 - If nobody reacts during the wait, the payout goes ahead. Alerts help, but the contract
   cannot send them.
 - Members who chip back can sink an honest payout. Officers then request a smaller one.
