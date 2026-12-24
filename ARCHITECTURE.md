@@ -93,7 +93,7 @@ All screens are live. The theft story passed through them in Chrome:
 [the payout fails](https://stellar.expert/explorer/testnet/tx/560b2161a75dd27401383898f49d628ac45114dd4f3938dbcd14e72954aa9367).
 In a group made in the app, [an officer was replaced](https://stellar.expert/explorer/testnet/tx/ccdd48b5518580b6ae71e0da63a92bc6b24bf2483d0634b825542a9eb150302d).
 
-**Proven on real phones on 24 December**, on the live site: 5 people paid 10 XLM each. Two
+**Proven on real phones on 24 December**, on the live site: 5 wallets paid 10 XLM each. Two
 officers [approved taking all 50](https://stellar.expert/explorer/testnet/tx/3d5a61f4813c0bcbbc57fd2b4ce652bfecabb157e9e4ea789b1742b07a45b40e), one member
 [chipped back](https://stellar.expert/explorer/testnet/tx/8e91f44d54631eb7a21ae0275c545f6a94586b464ee831a7254a630b39c8bd4e), and
 [the payout failed](https://stellar.expert/explorer/testnet/tx/e80ccb957eeb84864b6cb2ed07fc45d68f77e851ca8cb98b122313efb20c69ae). A later payout of the 40 XLM that
