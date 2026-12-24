@@ -160,11 +160,11 @@ Known limits of version 1:
 - An iPhone only gets alerts if ChipBack is on its Home Screen. Members
   who made a wallet in Safari sign in there with the same passkey.
 - After a chip back, officers can still ask for what is left while the others still add up
-  to the target. Below the target, our [new contract](https://stellar.expert/explorer/testnet/contract/CAEGFIRFOOPXOEFP5E5WOBNH33TCVQEI2C5BJ5YFSISTJDBGOJJVFZMX)
+  to the target. Below the target, our [contract](https://stellar.expert/explorer/testnet/contract/CAEGFIRFOOPXOEFP5E5WOBNH33TCVQEI2C5BJ5YFSISTJDBGOJJVFZMX)
   closes the collection and everyone gets their share back
   ([tested on testnet](https://github.com/ChipBack/tallypot-contracts#testnet-deployment)).
-  The web app and backend already know the rule. The live site still uses the first
-  contract, without it, and moves over soon.
+  The live app has used it since 24 December. Groups made before that are on the first
+  contract, and the app does not show them.
 - If nobody reacts during the wait, the payout goes ahead. Alerts help, but the contract
   cannot send them.
 - Members who chip back can sink an honest payout. Officers then request a smaller one.
