@@ -4,7 +4,8 @@ This is the specification for version 1. All code follows it.
 
 ## The idea
 
-- A **group** has 3 to 5 officers and a list of members.
+- A **group** has 3 to 5 officers and a list of members. Only members can pay, so an officer
+  who wants to pay must also be added as a member.
 - An officer opens a **collection**: an amount per member, a target and a deadline.
 - **Target missed:** every payer gets their money back.
 - **Target reached:** two officers can spend the money, but each payout waits first,
