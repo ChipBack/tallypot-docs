@@ -148,6 +148,8 @@ Known limits of version 1:
 
 - Subscribing to alerts needs no signature, and an address can have 10 devices. Someone
   could fill them before the member subscribes, which blocks that member's alerts.
+- An iPhone only gets alerts if ChipBack is on its Home Screen. A wallet made in Safari
+  probably does not open there, so those members need a new wallet for now.
 - If nobody reacts during the wait, the payout goes ahead. Alerts help, but the contract
   cannot send them.
 - Members who chip back can sink an honest payout. Officers then request a smaller one.
