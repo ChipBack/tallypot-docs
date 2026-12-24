@@ -82,13 +82,18 @@ variables. Never commit them.
    **Pay**, **Refund**
 7. Payouts: request, approve, cancel, time left to wait, **Chip back**, and **Send** once
    the wait is over
-8. My wallet: balance, test money and a box to open a collection. A menu on every page
-   leads to **History**, **Send money**, **My address**, **Alerts** and **Sign out**
+8. My wallet: balance, test money, the latest money in and out, and a box to open a
+   collection. Tabs on every page lead to **Home**, **Groups**, **History** and **Menu**,
+   which has **Send money**, **My address**, **Alerts** and **Sign out**
 9. History: money the wallet paid in and got back, with receipts. **Activity** on group and
    collection pages shows what everyone did, including payouts asked for and approved.
    Neither lists test money or **Send money** yet
 
 Screen 8 matters: without it, a refund is stuck inside the demo wallet.
+
+Opening the app plays a 3D splash of about 3 seconds, which a tap skips: chips fall into a
+pile, and the last one gives back its white share and becomes the logo. It is drawn away
+from the page's own thread, and never shows on links to a collection or an alert.
 
 All screens are live. The theft story passed through them in Chrome:
 [two officers approve taking everything](https://stellar.expert/explorer/testnet/tx/88e91a2b92ff2eee83e5d59f945aa7c663e68efbf2e7f28b338bf70412f8415f),
