@@ -83,7 +83,10 @@ variables. Never commit them.
 7. Payouts: request, approve, cancel, time left to wait, **Chip back**, and **Send** once
    the wait is over
 8. My wallet: balance, test money and a box to open a collection. A menu on every page
-   leads to **Send money**, **My address** and **Sign out**
+   leads to **History**, **Send money**, **My address**, **Alerts** and **Sign out**
+9. History: money the wallet paid in and got back, with receipts. **Activity** on group and
+   collection pages shows what everyone did, including payouts asked for and approved.
+   Neither lists test money or **Send money** yet
 
 Screen 8 matters: without it, a refund is stuck inside the demo wallet.
 
@@ -150,6 +153,10 @@ Known limits of version 1:
   could fill them before the member subscribes, which blocks that member's alerts.
 - An iPhone only gets alerts if ChipBack is on its Home Screen. A wallet made in Safari
   probably does not open there, so those members need a new wallet for now.
+- After a chip back, officers can still ask for what is left. The others can chip back during
+  the new wait, but only if they notice. We are
+  [changing the contract](https://github.com/ChipBack/tallypot-backend/issues/10) so that a
+  collection closes and refunds everyone if chip backs take it below its target.
 - If nobody reacts during the wait, the payout goes ahead. Alerts help, but the contract
   cannot send them.
 - Members who chip back can sink an honest payout. Officers then request a smaller one.
