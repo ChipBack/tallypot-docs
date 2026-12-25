@@ -222,11 +222,12 @@ alerts: they are what makes this different.
 
 Taken from the hackathon's Details page.
 
-- [ ] A public repository with the **full source code** and a clear README: what
-      it does, who it is for, how to run it. **Plan:** put all code in one
-      repository before submitting (team to confirm).
-- [ ] An open-source license (team to choose)
-- [ ] "How to run" with setup steps, environment variables (no secrets) and one
+- [x] A public repository with the **full source code** and a clear README: what
+      it does, who it is for, how to run it:
+      [chipback](https://github.com/ChipBack/chipback). It holds a copy of the four
+      repositories, so bring later changes over before submitting
+- [x] An open-source license: MIT
+- [x] "How to run" with setup steps, environment variables (no secrets) and one
       start command, or a live link
 - [x] Contract IDs or transaction hashes on Stellar
 - [ ] Anything unfinished or mocked is labelled

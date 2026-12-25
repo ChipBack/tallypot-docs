@@ -57,7 +57,6 @@ Update these documents with every finished build.
 - Move the backend to a host that keeps it awake
 - Does anyone belong to a group that collects money and would try it? We want 10 or
   more real people
-- Confirm one repository for the submission, and pick a license
 
 ## License
 
