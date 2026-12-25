@@ -1,5 +1,9 @@
 # ChipBack
 
+> **Looking for the whole project?** All of ChipBack's code is together in
+> [ChipBack/chipback](https://github.com/ChipBack/chipback). Start there.
+> This repository has the history of the documents.
+
 **Group money that no treasurer can run off with.**
 
 ## What we are building
